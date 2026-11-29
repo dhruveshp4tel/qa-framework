@@ -1,0 +1,40 @@
+{
+  "name": "qa-framework",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript QA framework: Sauce Demo (UI), Restful-Booker (API), TodoMVC (UI)",
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:saucedemo": "playwright test --project=saucedemo",
+    "test:booker": "playwright test --project=restful-booker",
+    "test:todomvc": "playwright test --project=todomvc",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run lint && npm run format:check"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-playwright": "^2.12.2",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.74.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20.12"
+  }
+}

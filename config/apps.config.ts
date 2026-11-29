@@ -1,0 +1,64 @@
+import { env } from './env';
+
+export type AppKind = 'ui' | 'api';
+
+export interface AppConfig {
+  /** Also used as the Playwright project name, e.g. `--project=saucedemo`. */
+  name: string;
+  kind: AppKind;
+  baseURL: string;
+  /** Folder holding this app's specs. */
+  testDir: string;
+  /** UI only: the attribute `page.getByTestId()` looks for. */
+  testIdAttribute?: string;
+}
+
+/**
+ * The app registry: one entry per application under test.
+ * Adding an app = adding an entry here plus its pages/tests folders.
+ * playwright.config.ts builds its projects from this list; the runner itself never changes.
+ */
+export const apps: readonly AppConfig[] = [
+  {
+    name: 'saucedemo',
+    kind: 'ui',
+    baseURL: env.sauceBaseUrl,
+    testDir: './tests/ui/saucedemo',
+    testIdAttribute: 'data-test',
+  },
+  {
+    name: 'restful-booker',
+    kind: 'api',
+    baseURL: env.bookerBaseUrl,
+    testDir: './tests/api/restful-booker',
+  },
+  {
+    name: 'todomvc',
+    kind: 'ui',
+    baseURL: env.todomvcBaseUrl,
+    testDir: './tests/ui/todomvc',
+    testIdAttribute: 'data-testid',
+  },
+];
+
+/**
+ * Picks the apps to run from the APP setting: `all`, one name, or a comma list
+ * (`APP=saucedemo,todomvc`). An unknown name fails fast with the valid options,
+ * so a typo never turns into a silent "0 tests ran" green build.
+ */
+export function selectApps(selection: string): AppConfig[] {
+  if (selection === 'all') return [...apps];
+
+  const wanted = selection
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const unknown = wanted.filter((name) => !apps.some((app) => app.name === name));
+  if (unknown.length > 0) {
+    const valid = ['all', ...apps.map((app) => app.name)].join(', ');
+    throw new Error(`Unknown APP value: ${unknown.join(', ')}. Valid values: ${valid}.`);
+  }
+
+  return apps.filter((app) => wanted.includes(app.name));
+}
