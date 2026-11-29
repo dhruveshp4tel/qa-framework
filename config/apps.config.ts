@@ -15,8 +15,13 @@ export interface AppConfig {
 
 /**
  * The app registry: one entry per application under test.
- * Adding an app = adding an entry here plus its pages/tests folders.
  * playwright.config.ts builds its projects from this list; the runner itself never changes.
+ *
+ * To add an app:
+ *   1. Add an entry below (name, kind, baseURL, testDir, testIdAttribute for UI apps).
+ *   2. Add its base URL to config/env.ts and .env.example.
+ *   3. Put page objects in pages/<name>/ (or an API client in api/clients/) and specs in testDir.
+ *   4. Run it alone with `APP=<name> npx playwright test`, or `--project=<name>`.
  */
 export const apps: readonly AppConfig[] = [
   {
