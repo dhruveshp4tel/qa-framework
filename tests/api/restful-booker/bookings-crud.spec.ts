@@ -6,7 +6,7 @@ import {
 } from '../../../api/schemas/booking.schema';
 import { buildBooking } from '../../../test-data/restful-booker/bookings';
 
-test.describe('Bookings: create and read', () => {
+test.describe('Bookings: create and read', { tag: '@regression' }, () => {
   test(
     'create returns the new id and echoes the booking',
     { tag: '@smoke' },
@@ -54,7 +54,7 @@ test.describe('Bookings: create and read', () => {
   });
 });
 
-test.describe('Bookings: update and delete', () => {
+test.describe('Bookings: update and delete', { tag: '@regression' }, () => {
   test(
     'full lifecycle: create, update, patch, delete',
     { tag: '@smoke' },

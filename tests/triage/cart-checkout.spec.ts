@@ -17,36 +17,40 @@ test.use({ role: 'standard' });
 
 const backpack = products.backpack;
 
-test.describe('Cart and checkout (corrected triage spec)', () => {
-  test.beforeEach(async ({ inventoryPage }) => {
-    await inventoryPage.goto();
-  });
+test.describe(
+  'Cart and checkout (corrected triage spec)',
+  { tag: ['@regression', '@standard_user'] },
+  () => {
+    test.beforeEach(async ({ inventoryPage }) => {
+      await inventoryPage.goto();
+    });
 
-  test('adding the backpack puts exactly one item in the cart', async ({ inventoryPage }) => {
-    await inventoryPage.addToCart(backpack.name);
+    test('adding the backpack puts exactly one item in the cart', async ({ inventoryPage }) => {
+      await inventoryPage.addToCart(backpack.name);
 
-    // The badge's TEXT is the number of items; counting badge elements would always give 1.
-    await expect(inventoryPage.header.cartBadge).toHaveText('1');
-    await expect(inventoryPage.removeButton(backpack.name)).toBeVisible();
-  });
+      // The badge's TEXT is the number of items; counting badge elements would always give 1.
+      await expect(inventoryPage.header.cartBadge).toHaveText('1');
+      await expect(inventoryPage.removeButton(backpack.name)).toBeVisible();
+    });
 
-  test('cart shows the backpack at its price and checkout opens', async ({
-    page,
-    inventoryPage,
-    cartPage,
-    checkoutInfoPage,
-  }) => {
-    // This test sets up its own cart instead of relying on the previous test.
-    await inventoryPage.addToCart(backpack.name);
-    await inventoryPage.header.openCart();
+    test('cart shows the backpack at its price and checkout opens', async ({
+      page,
+      inventoryPage,
+      cartPage,
+      checkoutInfoPage,
+    }) => {
+      // This test sets up its own cart instead of relying on the previous test.
+      await inventoryPage.addToCart(backpack.name);
+      await inventoryPage.header.openCart();
 
-    await expect(cartPage.itemNames).toHaveText([backpack.name]);
-    await expect(cartPage.itemPrices).toHaveText([formatCents(backpack.priceCents)]);
+      await expect(cartPage.itemNames).toHaveText([backpack.name]);
+      await expect(cartPage.itemPrices).toHaveText([formatCents(backpack.priceCents)]);
 
-    await cartPage.checkout();
+      await cartPage.checkout();
 
-    // Prove the click did something: we are on the first checkout step.
-    await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
-    await expect(checkoutInfoPage.firstName).toBeVisible();
-  });
-});
+      // Prove the click did something: we are on the first checkout step.
+      await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
+      await expect(checkoutInfoPage.firstName).toBeVisible();
+    });
+  },
+);

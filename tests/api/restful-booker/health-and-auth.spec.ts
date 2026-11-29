@@ -2,14 +2,14 @@ import { test, expect } from '../../../fixtures/booker.fixture';
 import { AuthFailureSchema, AuthTokenSchema } from '../../../api/schemas/booking.schema';
 import { env } from '../../../config/env';
 
-test('health check responds', { tag: '@smoke' }, async ({ booker }) => {
+test('health check responds', { tag: ['@smoke', '@regression'] }, async ({ booker }) => {
   const response = await booker.ping();
 
   // Restful-Booker answers its health check with 201 Created (documented, if unusual).
   expect(response.status()).toBe(201);
 });
 
-test.describe('Auth', () => {
+test.describe('Auth', { tag: '@regression' }, () => {
   test('valid credentials return a token', { tag: '@smoke' }, async ({ booker }) => {
     const response = await booker.createToken(env.bookerUsername, env.bookerPassword);
 
