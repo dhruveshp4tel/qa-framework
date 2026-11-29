@@ -1,0 +1,88 @@
+name: Tests
+
+# Smoke tests on every pull request (fast feedback), the full suite every night and on demand.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # 20:30 UTC = 02:00 IST. Note: GitHub only runs schedules from the default branch.
+    - cron: '30 20 * * *'
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Which tests to run
+        type: choice
+        options: [full, smoke]
+        default: full
+      app:
+        description: 'APP value: all, saucedemo, restful-booker, todomvc (comma list allowed)'
+        type: string
+        default: all
+
+# A newer push to the same branch cancels the older, now pointless, run.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Typecheck, lint, format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  tests:
+    name: ${{ (github.event_name == 'schedule' || inputs.suite == 'full') && 'Full suite' || 'Smoke suite' }}
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: true
+      APP: ${{ inputs.app || 'all' }}
+      SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
+      BOOKER_PASSWORD: ${{ secrets.BOOKER_PASSWORD }}
+      # Nightly and "full" manual runs get everything; PRs and pushes get @smoke.
+      GREP: ${{ (github.event_name == 'schedule' || inputs.suite == 'full') && '' || '@smoke' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Only the browser we use, plus its system libraries.
+      - run: npx playwright install --with-deps chromium
+
+      - name: Run tests
+        run: npx playwright test ${GREP:+--grep "$GREP"}
+
+      # Always upload evidence, especially when tests fail.
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ github.run_attempt }}
+          path: playwright-report/
+          retention-days: 14
+      - name: Upload JUnit results and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ github.run_attempt }}
+          # Saved login sessions stay out of the (publicly downloadable) artifact.
+          path: |
+            test-results/
+            !test-results/.auth/
+          retention-days: 14
+          if-no-files-found: ignore
