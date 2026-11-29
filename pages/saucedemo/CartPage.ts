@@ -6,6 +6,7 @@ export class CartPage {
   readonly title: Locator;
   readonly items: Locator;
   readonly itemNames: Locator;
+  readonly itemPrices: Locator;
   readonly checkoutButton: Locator;
   readonly continueShoppingButton: Locator;
 
@@ -14,6 +15,7 @@ export class CartPage {
     this.title = page.getByTestId('title');
     this.items = page.getByTestId('inventory-item');
     this.itemNames = page.getByTestId('inventory-item-name');
+    this.itemPrices = page.getByTestId('inventory-item-price');
     this.checkoutButton = page.getByRole('button', { name: 'Checkout' });
     this.continueShoppingButton = page.getByRole('button', { name: 'Continue Shopping' });
   }
