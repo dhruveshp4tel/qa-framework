@@ -11,7 +11,7 @@ import { buildBooking } from '../../../test-data/restful-booker/bookings';
 /** An id far above anything the shared server has created. */
 const MISSING_ID = 999_999_999;
 
-test.describe('Auth is enforced', () => {
+test.describe('Auth is enforced', { tag: '@regression' }, () => {
   const writes = [
     { method: 'PUT', send: 'update' },
     { method: 'PATCH', send: 'patch' },
@@ -45,7 +45,7 @@ test.describe('Auth is enforced', () => {
   }
 });
 
-test.describe('Missing bookings', () => {
+test.describe('Missing bookings', { tag: '@regression' }, () => {
   test('GET an unknown id is 404', async ({ booker }) => {
     const response = await booker.getBooking(MISSING_ID);
 
@@ -77,7 +77,7 @@ test.describe('Missing bookings', () => {
   }
 });
 
-test.describe('Invalid payloads', () => {
+test.describe('Invalid payloads', { tag: '@regression' }, () => {
   test(
     'missing required fields are rejected',
     {

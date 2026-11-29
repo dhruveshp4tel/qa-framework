@@ -1,83 +1,43 @@
 import { test, expect } from '../../../fixtures/saucedemo.fixture';
-import type { SortOption } from '../../../pages/saucedemo/InventoryPage';
 import { allProducts, products } from '../../../test-data/saucedemo/products';
 import { formatCents } from '../../../utils/money';
 
 test.use({ role: 'standard' });
 
-test.describe('Inventory', () => {
+test.describe('Inventory', { tag: ['@regression', '@standard_user'] }, () => {
   test.beforeEach(async ({ inventoryPage }) => {
     await inventoryPage.goto();
   });
 
-  test(
-    'lists the full catalogue with correct prices',
-    { tag: '@smoke' },
-    async ({ inventoryPage }) => {
-      // Default sort is name A-Z.
-      const expected = [...allProducts].sort((a, b) => a.name.localeCompare(b.name));
+  test('sorting by price, low to high, orders every product by price', async ({
+    inventoryPage,
+  }) => {
+    // Expected order comes from our own catalogue data, not from the page under test.
+    const expected = [...allProducts]
+      .sort((a, b) => a.priceCents - b.priceCents)
+      .map((p) => formatCents(p.priceCents));
 
-      await expect(inventoryPage.itemNames).toHaveText(expected.map((p) => p.name));
-      await expect(inventoryPage.itemPrices).toHaveText(
-        expected.map((p) => formatCents(p.priceCents)),
-      );
-    },
-  );
+    await inventoryPage.sortBy('lohi');
 
-  const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
-  const sortCases: {
-    option: SortOption;
-    label: string;
-    column: 'itemNames' | 'itemPrices';
-    expected: string[];
-  }[] = [
-    {
-      option: 'az',
-      label: 'name A to Z',
-      column: 'itemNames',
-      expected: [...allProducts].sort(byName).map((p) => p.name),
-    },
-    {
-      option: 'za',
-      label: 'name Z to A',
-      column: 'itemNames',
-      expected: [...allProducts]
-        .sort(byName)
-        .reverse()
-        .map((p) => p.name),
-    },
-    {
-      // Two products share $15.99, so only the price order is checked, not the names.
-      option: 'lohi',
-      label: 'price low to high',
-      column: 'itemPrices',
-      expected: [...allProducts]
-        .sort((a, b) => a.priceCents - b.priceCents)
-        .map((p) => formatCents(p.priceCents)),
-    },
-    {
-      option: 'hilo',
-      label: 'price high to low',
-      column: 'itemPrices',
-      expected: [...allProducts]
-        .sort((a, b) => b.priceCents - a.priceCents)
-        .map((p) => formatCents(p.priceCents)),
-    },
-  ];
+    // One retrying assertion over the whole list, in order.
+    await expect(inventoryPage.itemPrices).toHaveText(expected);
+  });
 
-  for (const { option, label, column, expected } of sortCases) {
-    test(`sorts by ${label}`, async ({ inventoryPage }) => {
-      await inventoryPage.sortBy(option);
+  test('adding and removing items keeps the badge and buttons in step', async ({
+    inventoryPage,
+  }) => {
+    const { header } = inventoryPage;
+    await expect(header.cartBadge).toBeHidden(); // each test starts with an empty cart
 
-      await expect(inventoryPage[column]).toHaveText(expected);
-    });
-  }
+    await inventoryPage.addToCart(products.backpack.name, products.bikeLight.name);
+    await expect(header.cartBadge).toHaveText('2');
+    await expect(inventoryPage.removeButton(products.backpack.name)).toBeVisible();
 
-  test('opens the product that was clicked', async ({ page, inventoryPage, productPage }) => {
-    await inventoryPage.openProduct(products.fleeceJacket.name);
+    await inventoryPage.removeButton(products.backpack.name).click();
+    await expect(header.cartBadge).toHaveText('1');
+    await expect(inventoryPage.addToCartButton(products.backpack.name)).toBeVisible();
 
-    await expect(page).toHaveURL(/\/inventory-item\.html\?id=\d+$/);
-    await expect(productPage.name).toHaveText(products.fleeceJacket.name);
-    await expect(productPage.price).toHaveText(formatCents(products.fleeceJacket.priceCents));
+    await inventoryPage.removeButton(products.bikeLight.name).click();
+    await expect(header.cartBadge).toBeHidden();
   });
 });

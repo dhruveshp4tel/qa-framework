@@ -10,7 +10,7 @@ import { products } from '../../../test-data/saucedemo/products';
  */
 test.use({ role: 'problem' });
 
-test.describe('problem_user known bugs', () => {
+test.describe('problem_user known bugs', { tag: ['@regression', '@problem_user'] }, () => {
   test.beforeEach(async ({ inventoryPage }) => {
     await inventoryPage.goto();
     await expect(inventoryPage.items).toHaveCount(6);

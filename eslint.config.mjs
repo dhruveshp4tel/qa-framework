@@ -58,6 +58,12 @@ export default tseslint.config(
     ...tseslint.configs.disableTypeChecked,
   },
 
+  // Node scripts (e.g. scripts/check-tags.mjs) run in Node, so allow its globals.
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { process: 'readonly', console: 'readonly' } },
+  },
+
   // Must be last: turns off style rules that Prettier owns.
   prettier,
 );

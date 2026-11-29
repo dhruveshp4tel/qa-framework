@@ -1,6 +1,13 @@
+import { users } from '../test-data/saucedemo/users';
 import { env } from './env';
 
 export type AppKind = 'ui' | 'api';
+
+/**
+ * Tier tags used by every app. Every test is @regression (the full set, run nightly);
+ * the critical paths are also @smoke (run on every pull request).
+ */
+export const TIER_TAGS = ['@smoke', '@regression'] as const;
 
 export interface AppConfig {
   /** Also used as the Playwright project name, e.g. `--project=saucedemo`. */
@@ -12,20 +19,30 @@ export interface AppConfig {
    * belong to an app but live elsewhere (e.g. tests/triage/) still run in its project.
    */
   testMatch: string[];
+  /** Users the tests run as. Each role is also a tag: `--grep @problem_user`. */
+  roles: readonly string[];
+  /** Every tag this app's tests may use. `npm run check:tags` rejects anything else. */
+  tags: readonly string[];
   /** UI only: the attribute `page.getByTestId()` looks for. */
   testIdAttribute?: string;
 }
 
+/** Builds an entry's tag list: the shared tiers plus one tag per role. */
+function tagsFor(roles: readonly string[]): string[] {
+  return [...TIER_TAGS, ...roles.map((role) => `@${role}`)];
+}
+
+const sauceRoles = [
+  users.standard,
+  users.lockedOut,
+  users.problem,
+  users.performanceGlitch,
+] as const;
+
 /**
  * The app registry: one entry per application under test.
  * playwright.config.ts builds its projects from this list; the runner itself never changes.
- *
- * To add an app:
- *   1. Add an entry below (name, kind, baseURL, testMatch, testIdAttribute for UI apps).
- *   2. Add its base URL to config/env.ts and .env.example.
- *   3. Put page objects in pages/<name>/ (or an API client in api/clients/) and specs where
- *      testMatch points, e.g. tests/ui/<name>/.
- *   4. Run it alone with `APP=<name> npx playwright test`, or `--project=<name>`.
+ * The steps to onboard another app are in the README ("Adding an app").
  */
 export const apps: readonly AppConfig[] = [
   {
@@ -33,6 +50,8 @@ export const apps: readonly AppConfig[] = [
     kind: 'ui',
     baseURL: env.sauceBaseUrl,
     testMatch: ['ui/saucedemo/**/*.spec.ts', 'triage/**/*.spec.ts'],
+    roles: sauceRoles,
+    tags: tagsFor(sauceRoles),
     testIdAttribute: 'data-test',
   },
   {
@@ -40,12 +59,17 @@ export const apps: readonly AppConfig[] = [
     kind: 'api',
     baseURL: env.bookerBaseUrl,
     testMatch: ['api/restful-booker/**/*.spec.ts'],
+    // One account, used for token auth on writes; not tagged per test.
+    roles: ['admin'],
+    tags: tagsFor([]),
   },
   {
     name: 'todomvc',
     kind: 'ui',
     baseURL: env.todomvcBaseUrl,
     testMatch: ['ui/todomvc/**/*.spec.ts'],
+    roles: [],
+    tags: tagsFor([]),
     testIdAttribute: 'data-testid',
   },
 ];

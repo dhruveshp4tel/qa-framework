@@ -9,6 +9,7 @@ function toProject(app: AppConfig): Project {
       name: app.name,
       testDir: './tests',
       testMatch: app.testMatch,
+      metadata: { tags: app.tags, roles: app.roles },
       use: {
         baseURL: app.baseURL,
         // Restful-Booker negotiates on Accept: no header gives 418, application/xml gives XML.
@@ -21,6 +22,7 @@ function toProject(app: AppConfig): Project {
     name: app.name,
     testDir: './tests',
     testMatch: app.testMatch,
+    metadata: { tags: app.tags, roles: app.roles },
     use: {
       ...devices['Desktop Chrome'],
       baseURL: app.baseURL,
