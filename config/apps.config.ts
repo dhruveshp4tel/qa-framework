@@ -7,8 +7,11 @@ export interface AppConfig {
   name: string;
   kind: AppKind;
   baseURL: string;
-  /** Folder holding this app's specs. */
-  testDir: string;
+  /**
+   * Spec file patterns, relative to tests/. A list rather than one folder, so specs that
+   * belong to an app but live elsewhere (e.g. tests/triage/) still run in its project.
+   */
+  testMatch: string[];
   /** UI only: the attribute `page.getByTestId()` looks for. */
   testIdAttribute?: string;
 }
@@ -18,9 +21,10 @@ export interface AppConfig {
  * playwright.config.ts builds its projects from this list; the runner itself never changes.
  *
  * To add an app:
- *   1. Add an entry below (name, kind, baseURL, testDir, testIdAttribute for UI apps).
+ *   1. Add an entry below (name, kind, baseURL, testMatch, testIdAttribute for UI apps).
  *   2. Add its base URL to config/env.ts and .env.example.
- *   3. Put page objects in pages/<name>/ (or an API client in api/clients/) and specs in testDir.
+ *   3. Put page objects in pages/<name>/ (or an API client in api/clients/) and specs where
+ *      testMatch points, e.g. tests/ui/<name>/.
  *   4. Run it alone with `APP=<name> npx playwright test`, or `--project=<name>`.
  */
 export const apps: readonly AppConfig[] = [
@@ -28,20 +32,20 @@ export const apps: readonly AppConfig[] = [
     name: 'saucedemo',
     kind: 'ui',
     baseURL: env.sauceBaseUrl,
-    testDir: './tests/ui/saucedemo',
+    testMatch: ['ui/saucedemo/**/*.spec.ts', 'triage/**/*.spec.ts'],
     testIdAttribute: 'data-test',
   },
   {
     name: 'restful-booker',
     kind: 'api',
     baseURL: env.bookerBaseUrl,
-    testDir: './tests/api/restful-booker',
+    testMatch: ['api/restful-booker/**/*.spec.ts'],
   },
   {
     name: 'todomvc',
     kind: 'ui',
     baseURL: env.todomvcBaseUrl,
-    testDir: './tests/ui/todomvc',
+    testMatch: ['ui/todomvc/**/*.spec.ts'],
     testIdAttribute: 'data-testid',
   },
 ];

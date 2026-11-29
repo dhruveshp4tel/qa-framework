@@ -7,7 +7,8 @@ function toProject(app: AppConfig): Project {
   if (app.kind === 'api') {
     return {
       name: app.name,
-      testDir: app.testDir,
+      testDir: './tests',
+      testMatch: app.testMatch,
       use: {
         baseURL: app.baseURL,
         // Restful-Booker negotiates on Accept: no header gives 418, application/xml gives XML.
@@ -18,7 +19,8 @@ function toProject(app: AppConfig): Project {
 
   return {
     name: app.name,
-    testDir: app.testDir,
+    testDir: './tests',
+    testMatch: app.testMatch,
     use: {
       ...devices['Desktop Chrome'],
       baseURL: app.baseURL,
