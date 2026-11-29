@@ -54,7 +54,9 @@ jobs:
       SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
       BOOKER_PASSWORD: ${{ secrets.BOOKER_PASSWORD }}
       # Nightly and "full" manual runs get everything; PRs and pushes get @smoke.
-      GREP: ${{ (github.event_name == 'schedule' || inputs.suite == 'full') && '' || '@smoke' }}
+      # Never use '' as the "true" value here: `cond && '' || x` always yields x,
+      # because '' is falsy. That bug once made the "Full suite" run only smoke tests.
+      SUITE: ${{ (github.event_name == 'schedule' || inputs.suite == 'full') && 'full' || 'smoke' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -65,8 +67,13 @@ jobs:
       # Only the browser we use, plus its system libraries.
       - run: npx playwright install --with-deps chromium
 
-      - name: Run tests
-        run: npx playwright test ${GREP:+--grep "$GREP"}
+      - name: Run ${{ env.SUITE }} tests
+        run: |
+          if [ "$SUITE" = "smoke" ]; then
+            npx playwright test --grep @smoke
+          else
+            npx playwright test
+          fi
 
       # Always upload evidence, especially when tests fail.
       - name: Upload HTML report
