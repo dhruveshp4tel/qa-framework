@@ -20,9 +20,10 @@ on:
         type: string
         default: all
 
-# A newer push to the same branch cancels the older, now pointless, run.
+# A newer push cancels the older, now pointless, run of the same kind on the same branch.
+# The event name is part of the group so a push never cancels a nightly or manual full run.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
