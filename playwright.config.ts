@@ -10,7 +10,7 @@ function toProject(app: AppConfig): Project {
       testDir: app.testDir,
       use: {
         baseURL: app.baseURL,
-        // Restful-Booker returns HTML/plain text unless JSON is asked for explicitly.
+        // Restful-Booker negotiates on Accept: no header gives 418, application/xml gives XML.
         extraHTTPHeaders: { Accept: 'application/json' },
       },
     };
