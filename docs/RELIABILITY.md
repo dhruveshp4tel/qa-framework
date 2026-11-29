@@ -5,6 +5,7 @@
 | Run                                       | Command                                           | Retries | Result                                                                                                        |
 | ----------------------------------------- | ------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------- |
 | Local, whole suite (40 tests)             | `npx playwright test --repeat-each=5 --workers=4` | 0       | **200 / 200 passed**, 0 flaky, 2.4 min                                                                        |
+| CI, whole suite × 5                       | manual run, `repeat_each=5` (2 workers on CI)     | 2       | **200 / 200 passed**, 0 flaky ([run](https://github.com/dhruveshp4tel/qa-framework/actions/runs/46270370974)) |
 | CI, Sauce Demo × 10 (after the fix below) | manual run, `repeat_each=10`                      | 2       | **310 / 310 passed**, 0 flaky ([run](https://github.com/dhruveshp4tel/qa-framework/actions/runs/46267916121)) |
 
 Locally there are no retries (retries are CI-only), so any flaky test would have shown as a failure.

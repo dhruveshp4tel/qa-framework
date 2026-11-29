@@ -102,7 +102,9 @@ docs/               TRIAGE.md, RELIABILITY.md, AI_USAGE.md
 npm dependencies are cached, and only Chromium is installed. The HTML report, JUnit XML, traces and
 screenshots are uploaded as artifacts even when tests fail (saved login sessions are excluded).
 
-**Successful runs:** [all runs on `main`](https://github.com/dhruveshp4tel/qa-framework/actions/workflows/tests.yml?query=branch%3Amain).
+**Successful runs:** [full suite on `main`, 40/40 passed](https://github.com/dhruveshp4tel/qa-framework/actions/runs/46270788876) ·
+[whole suite × 5 on CI, 200/200 passed](https://github.com/dhruveshp4tel/qa-framework/actions/runs/46270370974) ·
+[all runs on `main`](https://github.com/dhruveshp4tel/qa-framework/actions/workflows/tests.yml?query=branch%3Amain).
 The CI configuration is in [`.github/workflows/tests.yml`](.github/workflows/tests.yml).
 
 ## Adding an app
