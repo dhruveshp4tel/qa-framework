@@ -52,10 +52,12 @@ test.describe('Login', () => {
   }) => {
     await loginPage.login(users.performanceGlitch, env.saucePassword);
 
-    // Measured at ~5s, longer than the 5s default. Wait longer for this one step only;
-    // the global timeout stays strict so real slowness elsewhere still fails fast.
-    await expect(page).toHaveURL(/\/inventory\.html$/, { timeout: 15_000 });
-    await expect(inventoryPage.title).toHaveText('Products');
+    // Measured at ~5s locally, longer than the 5s default. In CI the page then also took
+    // over 5s to render after the URL changed, so the long wait goes on the thing the user
+    // actually waits for (the products page being drawn), not on the URL. Only this step
+    // waits longer; the global timeout stays strict so real slowness elsewhere fails fast.
+    await expect(inventoryPage.title).toHaveText('Products', { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/inventory\.html$/);
   });
 });
 
